@@ -482,6 +482,8 @@ router.put("/:id", authenticateToken, async (req: AuthRequest, res) => {
             applicationId: updatedApplication.id,
             type: "STATUS_CHANGED",
             description: `Status changed from ${existingApplication.status} to ${updatedApplication.status}`,
+            fromStatus: existingApplication.status,
+            toStatus: updatedApplication.status,
           },
         });
       }
@@ -615,6 +617,8 @@ router.patch(
               applicationId: updatedApplication.id,
               type: "STATUS_CHANGED",
               description: `Status changed from ${existingApplication.status} to ${updatedApplication.status}`,
+              fromStatus: existingApplication.status,
+              toStatus: updatedApplication.status,
             },
           });
         }

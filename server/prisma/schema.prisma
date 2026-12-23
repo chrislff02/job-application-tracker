@@ -80,6 +80,9 @@ model ApplicationActivity {
   applicationId Int
   type          String
   description   String
+  // Only set for STATUS_CHANGED activities
+  fromStatus    ApplicationStatus?
+  toStatus      ApplicationStatus?
   createdAt     DateTime @default(now())
 
   application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
