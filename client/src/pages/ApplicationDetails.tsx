@@ -37,6 +37,15 @@ interface ApplicationActivity {
   createdAt: string;
 }
 
+// datetime-local inputs work in the browser's local time, while the
+// API sends UTC, so convert before filling the edit form
+function toLocalInputValue(isoDate: string) {
+  const date = new Date(isoDate);
+  const localTime = date.getTime() - date.getTimezoneOffset() * 60_000;
+
+  return new Date(localTime).toISOString().slice(0, 16);
+}
+
 function ApplicationDetails() {
   const { id } = useParams();
 
@@ -142,7 +151,7 @@ function ApplicationDetails() {
 
       await api.post(`/applications/${id}/interviews`, {
         type: interviewType.trim(),
-        dateTime: interviewDateTime,
+        dateTime: new Date(interviewDateTime).toISOString(),
         interviewer: interviewer.trim() || null,
         notes: interviewNotes.trim() || null,
       });
@@ -165,7 +174,7 @@ function ApplicationDetails() {
     setEditingInterview(interview);
 
     setEditType(interview.type);
-    setEditDateTime(interview.dateTime ? interview.dateTime.slice(0, 16) : "");
+    setEditDateTime(toLocalInputValue(interview.dateTime));
     setEditInterviewer(interview.interviewer || "");
     setEditNotes(interview.notes || "");
 
@@ -186,7 +195,7 @@ function ApplicationDetails() {
 
       await api.put(`/interviews/${editingInterview.id}`, {
         type: editType.trim(),
-        dateTime: editDateTime,
+        dateTime: new Date(editDateTime).toISOString(),
         interviewer: editInterviewer.trim() || null,
         notes: editNotes.trim() || null,
       });
