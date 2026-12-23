@@ -1,33 +1,26 @@
 import { Router } from "express";
 import prisma from "../lib/prisma";
 import { authenticateToken, AuthRequest } from "../middleware/auth";
+import { calculateMetrics } from "../lib/metrics";
 import { ApplicationStatus } from "../generated/prisma/client";
 
 const router = Router();
 
-const RESPONSE_STATUSES = new Set<ApplicationStatus>([
-  ApplicationStatus.ASSESSMENT,
-  ApplicationStatus.PHONE_SCREEN,
-  ApplicationStatus.INTERVIEW,
-  ApplicationStatus.FINAL_INTERVIEW,
-  ApplicationStatus.OFFER,
-  ApplicationStatus.REJECTED,
-]);
-
-const INTERVIEW_STATUSES = new Set<ApplicationStatus>([
-  ApplicationStatus.PHONE_SCREEN,
-  ApplicationStatus.INTERVIEW,
-  ApplicationStatus.FINAL_INTERVIEW,
-  ApplicationStatus.OFFER,
-]);
-
-function calculatePercentage(count: number, total: number) {
-  if (total === 0) {
-    return 0;
-  }
-
-  return Number(((count / total) * 100).toFixed(1));
-}
+// The relations calculateMetrics needs for each application
+const metricsSelect = {
+  status: true,
+  appliedDate: true,
+  interviews: { select: { id: true } },
+  activities: {
+    select: {
+      type: true,
+      fromStatus: true,
+      toStatus: true,
+      createdAt: true,
+    },
+    orderBy: { createdAt: "asc" },
+  },
+} as const;
 
 // Dashboard Stats
 router.get("/stats", authenticateToken, async (req: AuthRequest, res) => {
@@ -97,31 +90,11 @@ router.get("/stats", authenticateToken, async (req: AuthRequest, res) => {
         where: {
           userId,
         },
-        select: {
-          status: true,
-        },
+        select: metricsSelect,
       }),
     ]);
 
-    // These describe apps based on their current status
-    // rather than their complete status history
-    const respondedApplications = applications.filter((application) =>
-      RESPONSE_STATUSES.has(application.status),
-    ).length;
-
-    const interviewApplications = applications.filter((application) =>
-      INTERVIEW_STATUSES.has(application.status),
-    ).length;
-
-    const responseRate = calculatePercentage(
-      respondedApplications,
-      totalApplications,
-    );
-
-    const interviewConversionRate = calculatePercentage(
-      interviewApplications,
-      totalApplications,
-    );
+    const { responseRate, interviewRate } = calculateMetrics(applications);
 
     return res.json({
       totalApplications,
@@ -129,7 +102,7 @@ router.get("/stats", authenticateToken, async (req: AuthRequest, res) => {
       interviews: interviewStageCount,
       offers,
       responseRate,
-      interviewConversionRate,
+      interviewConversionRate: interviewRate,
     });
   } catch (error) {
     console.error("Get dashboard stats error:", error);
@@ -232,11 +205,9 @@ router.get("/analytics", authenticateToken, async (req: AuthRequest, res) => {
         userId,
       },
       select: {
-        id: true,
-        status: true,
+        ...metricsSelect,
         source: true,
         createdAt: true,
-        appliedDate: true,
       },
       orderBy: {
         createdAt: "asc",
@@ -295,100 +266,12 @@ router.get("/analytics", authenticateToken, async (req: AuthRequest, res) => {
       }),
     );
 
-    // These rates use each app's current status
-    const interviewCount = applications.filter((application) =>
-      INTERVIEW_STATUSES.has(application.status),
-    ).length;
-
-    const rejectionCount = applications.filter(
-      (application) => application.status === ApplicationStatus.REJECTED,
-    ).length;
-
-    const offerCount = applications.filter(
-      (application) => application.status === ApplicationStatus.OFFER,
-    ).length;
-
-    const interviewRate = calculatePercentage(
-      interviewCount,
-      totalApplications,
-    );
-
-    const rejectionRate = calculatePercentage(
-      rejectionCount,
-      totalApplications,
-    );
-
-    const offerRate = calculatePercentage(offerCount, totalApplications);
-
-    // Approximate response time using earliest relevant activity
-    // recorded after the app's applied date
-    //
-    // STATUS_CHANGED is a proxy for an employer response because
-    // activity records currently don't store destination status
-    // as a separate structured field
-    const responseActivities = await prisma.applicationActivity.findMany({
-      where: {
-        application: {
-          userId,
-        },
-        type: {
-          in: ["STATUS_CHANGED", "INTERVIEW_CREATED"],
-        },
-      },
-      select: {
-        applicationId: true,
-        createdAt: true,
-      },
-      orderBy: {
-        createdAt: "asc",
-      },
-    });
-
-    // Keep only earliest possible response activity for
-    // each app
-    const firstResponseByApplication = new Map<number, Date>();
-
-    for (const activity of responseActivities) {
-      if (!firstResponseByApplication.has(activity.applicationId)) {
-        firstResponseByApplication.set(
-          activity.applicationId,
-          activity.createdAt,
-        );
-      }
-    }
-
-    const responseTimesInDays: number[] = [];
-
-    for (const application of applications) {
-      if (!application.appliedDate) {
-        continue;
-      }
-
-      const firstResponse = firstResponseByApplication.get(application.id);
-
-      if (!firstResponse) {
-        continue;
-      }
-
-      const differenceMs =
-        firstResponse.getTime() - application.appliedDate.getTime();
-
-      // Ignore impossible negative response times, could happen
-      // if app's applied date is edited after activity exists
-      if (differenceMs >= 0) {
-        responseTimesInDays.push(differenceMs / (1000 * 60 * 60 * 24));
-      }
-    }
-
-    const averageResponseTimeDays =
-      responseTimesInDays.length === 0
-        ? 0
-        : Number(
-            (
-              responseTimesInDays.reduce((sum, days) => sum + days, 0) /
-              responseTimesInDays.length
-            ).toFixed(1),
-          );
+    const {
+      interviewRate,
+      rejectionRate,
+      offerRate,
+      averageResponseTimeDays,
+    } = calculateMetrics(applications);
 
     return res.json({
       applicationsOverTime,
