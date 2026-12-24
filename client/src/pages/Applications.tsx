@@ -401,6 +401,7 @@ function Applications() {
           <input
             type="text"
             placeholder="Search applications..."
+            aria-label="Search applications"
             value={search}
             onChange={(event) => {
               setSearch(event.target.value);
@@ -409,6 +410,7 @@ function Applications() {
           />
 
           <select
+            aria-label="Filter by status"
             value={status}
             onChange={(event) => {
               setStatus(event.target.value);
@@ -428,6 +430,7 @@ function Applications() {
           </select>
 
           <select
+            aria-label="Filter by source"
             value={source}
             onChange={(event) => {
               setSource(event.target.value);
@@ -444,6 +447,7 @@ function Applications() {
           </select>
 
           <select
+            aria-label="Sort by"
             value={sort}
             onChange={(event) => {
               setSort(event.target.value);
@@ -457,6 +461,7 @@ function Applications() {
           </select>
 
           <select
+            aria-label="Sort order"
             value={order}
             onChange={(event) => {
               setOrder(event.target.value);

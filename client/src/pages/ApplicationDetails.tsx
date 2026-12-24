@@ -365,6 +365,7 @@ function ApplicationDetails() {
               <input
                 type="text"
                 placeholder="Interview type"
+                aria-label="Interview type"
                 value={interviewType}
                 onChange={(event) => setInterviewType(event.target.value)}
                 disabled={addingInterview}
@@ -373,6 +374,7 @@ function ApplicationDetails() {
 
               <input
                 type="datetime-local"
+                aria-label="Interview date and time"
                 value={interviewDateTime}
                 onChange={(event) => setInterviewDateTime(event.target.value)}
                 disabled={addingInterview}
@@ -382,6 +384,7 @@ function ApplicationDetails() {
               <input
                 type="text"
                 placeholder="Interviewer"
+                aria-label="Interviewer"
                 value={interviewer}
                 onChange={(event) => setInterviewer(event.target.value)}
                 disabled={addingInterview}
@@ -389,6 +392,7 @@ function ApplicationDetails() {
 
               <textarea
                 placeholder="Interview notes"
+                aria-label="Interview notes"
                 value={interviewNotes}
                 onChange={(event) => setInterviewNotes(event.target.value)}
                 disabled={addingInterview}
@@ -418,6 +422,7 @@ function ApplicationDetails() {
             <form className="interview-form" onSubmit={handleUpdateInterview}>
               <input
                 type="text"
+                aria-label="Interview type"
                 value={editType}
                 onChange={(event) => setEditType(event.target.value)}
                 disabled={updatingInterview}
@@ -426,6 +431,7 @@ function ApplicationDetails() {
 
               <input
                 type="datetime-local"
+                aria-label="Interview date and time"
                 value={editDateTime}
                 onChange={(event) => setEditDateTime(event.target.value)}
                 disabled={updatingInterview}
@@ -435,6 +441,7 @@ function ApplicationDetails() {
               <input
                 type="text"
                 placeholder="Interviewer"
+                aria-label="Interviewer"
                 value={editInterviewer}
                 onChange={(event) => setEditInterviewer(event.target.value)}
                 disabled={updatingInterview}
@@ -442,6 +449,7 @@ function ApplicationDetails() {
 
               <textarea
                 placeholder="Interview notes"
+                aria-label="Interview notes"
                 value={editNotes}
                 onChange={(event) => setEditNotes(event.target.value)}
                 disabled={updatingInterview}
