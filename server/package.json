@@ -6,6 +6,7 @@
   "main": "dist/src/index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",
+    "test": "tsx --test src/lib/metrics.test.ts",
     "build": "prisma generate && tsc",
     "start": "node dist/src/index.js",
     "db:generate": "prisma generate",
