@@ -1,5 +1,6 @@
 import { Router } from "express";
 import bcrypt from "bcrypt";
+import { rateLimit } from "express-rate-limit";
 import jwt from "jsonwebtoken";
 import prisma from "../lib/prisma";
 
@@ -7,7 +8,25 @@ const router = Router();
 
 const BCRYPT_SALT_ROUNDS = 10;
 
-router.post("/register", async (req, res) => {
+const FIFTEEN_MINUTES_MS = 15 * 60 * 1000;
+
+// Slow down password guessing. Successful logins don't count
+// toward the limit, so normal use is unaffected
+const loginLimiter = rateLimit({
+  windowMs: FIFTEEN_MINUTES_MS,
+  limit: 10,
+  skipSuccessfulRequests: true,
+  message: { message: "Too many login attempts. Try again in 15 minutes." },
+});
+
+// Limit how quickly accounts can be created from one address
+const registerLimiter = rateLimit({
+  windowMs: FIFTEEN_MINUTES_MS,
+  limit: 5,
+  message: { message: "Too many sign-up attempts. Try again in 15 minutes." },
+});
+
+router.post("/register", registerLimiter, async (req, res) => {
   try {
     const { name, email, password } = req.body;
 
@@ -80,7 +99,7 @@ router.post("/register", async (req, res) => {
   }
 });
 
-router.post("/login", async (req, res) => {
+router.post("/login", loginLimiter, async (req, res) => {
   try {
     const { email, password } = req.body;
 
