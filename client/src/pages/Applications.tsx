@@ -1,25 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import api from "../api/api";
+import ApplicationFilters from "../components/ApplicationFilters";
 import ApplicationForm from "../components/ApplicationForm";
+import ApplicationList from "../components/ApplicationList";
+import Pagination, { type PaginationData } from "../components/Pagination";
 import {
-  APPLICATION_SOURCES,
-  APPLICATION_STATUSES,
-  formatAppliedDate,
-  formatStatus,
   type Application,
   type ApplicationFormValues,
 } from "../lib/applications";
 import "./Applications.css";
-
-interface PaginationData {
-  page: number;
-  limit: number;
-  totalApplications: number;
-  totalPages: number;
-  hasPreviousPage: boolean;
-  hasNextPage: boolean;
-}
 
 const emptyForm: ApplicationFormValues = {
   company: "",
@@ -359,267 +348,50 @@ function Applications() {
 
         {error && <div className="applications-error">{error}</div>}
 
-        <div className="application-controls">
-          <input
-            type="text"
-            placeholder="Search applications..."
-            aria-label="Search applications"
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              setPage(1);
-            }}
-          />
+        <ApplicationFilters
+          search={search}
+          status={status}
+          source={source}
+          sort={sort}
+          order={order}
+          onSearchChange={(value) => {
+            setSearch(value);
+            setPage(1);
+          }}
+          onStatusChange={(value) => {
+            setStatus(value);
+            setPage(1);
+          }}
+          onSourceChange={(value) => {
+            setSource(value);
+            setPage(1);
+          }}
+          onSortChange={(value) => {
+            setSort(value);
+            setPage(1);
+          }}
+          onOrderChange={(value) => {
+            setOrder(value);
+            setPage(1);
+          }}
+        />
 
-          <select
-            aria-label="Filter by status"
-            value={status}
-            onChange={(event) => {
-              setStatus(event.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">All Statuses</option>
-            {APPLICATION_STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {formatStatus(status)}
-              </option>
-            ))}
-          </select>
-
-          <select
-            aria-label="Filter by source"
-            value={source}
-            onChange={(event) => {
-              setSource(event.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">All Sources</option>
-            {APPLICATION_SOURCES.map((source) => (
-              <option key={source} value={source}>
-                {source}
-              </option>
-            ))}
-          </select>
-
-          <select
-            aria-label="Sort by"
-            value={sort}
-            onChange={(event) => {
-              setSort(event.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="createdAt">Date Added</option>
-            <option value="company">Company</option>
-            <option value="position">Position</option>
-            <option value="appliedDate">Applied Date</option>
-          </select>
-
-          <select
-            aria-label="Sort order"
-            value={order}
-            onChange={(event) => {
-              setOrder(event.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="desc">Descending</option>
-            <option value="asc">Ascending</option>
-          </select>
-        </div>
-
-        <div className="applications-table-wrapper">
-          {loading ? (
-            <div className="applications-state">
-              <div className="loading-spinner"></div>
-              <p>Loading applications...</p>
-            </div>
-          ) : applications.length === 0 ? (
-            <div className="applications-state">
-              <h3>
-                {search || status || source
-                  ? "No matching applications"
-                  : "No applications yet"}
-              </h3>
-
-              <p>
-                {search || status || source
-                  ? "Try changing your search or filters."
-                  : "Add your first job application to get started."}
-              </p>
-            </div>
-          ) : (
-            <>
-              <table className="applications-table">
-                <thead>
-                  <tr>
-                    <th>Company</th>
-                    <th>Position</th>
-                    <th>Status</th>
-                    <th>Applied Date</th>
-                    <th>Location</th>
-                    <th>Salary</th>
-                    <th>Source</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {applications.map((application) => (
-                    <tr key={application.id}>
-                      <td>
-                        <Link to={`/applications/${application.id}`}>
-                          {application.company}
-                        </Link>
-                      </td>
-
-                      <td>
-                        <Link to={`/applications/${application.id}`}>
-                          {application.position}
-                        </Link>
-                      </td>
-
-                      <td>
-                        <span className="status-badge">
-                          {formatStatus(application.status)}
-                        </span>
-                      </td>
-
-                      <td>{formatAppliedDate(application.appliedDate)}</td>
-
-                      <td>{application.location || "—"}</td>
-                      <td>{application.salary || "—"}</td>
-                      <td>{application.source || "—"}</td>
-
-                      <td>
-                        <div className="table-actions">
-                          <button
-                            type="button"
-                            disabled={deletingApplicationId === application.id}
-                            onClick={() => startEditing(application)}
-                          >
-                            Edit
-                          </button>
-
-                          <button
-                            type="button"
-                            disabled={deletingApplicationId === application.id}
-                            onClick={() =>
-                              handleDeleteApplication(application.id)
-                            }
-                          >
-                            {deletingApplicationId === application.id
-                              ? "Deleting..."
-                              : "Delete"}
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-
-              <div className="mobile-applications-list">
-                {applications.map((application) => (
-                  <div className="mobile-application-card" key={application.id}>
-                    <div className="mobile-application-card-header">
-                      <div>
-                        <Link
-                          className="mobile-application-company"
-                          to={`/applications/${application.id}`}
-                        >
-                          {application.company}
-                        </Link>
-
-                        <Link
-                          className="mobile-application-position"
-                          to={`/applications/${application.id}`}
-                        >
-                          {application.position}
-                        </Link>
-                      </div>
-
-                      <span className="status-badge">
-                        {formatStatus(application.status)}
-                      </span>
-                    </div>
-
-                    <div className="mobile-application-details">
-                      <div className="mobile-detail-row">
-                        <span className="mobile-detail-label">
-                          Applied Date
-                        </span>
-                        <span>
-                          {formatAppliedDate(application.appliedDate)}
-                        </span>
-                      </div>
-
-                      <div className="mobile-detail-row">
-                        <span className="mobile-detail-label">Location</span>
-                        <span>{application.location || "—"}</span>
-                      </div>
-
-                      <div className="mobile-detail-row">
-                        <span className="mobile-detail-label">Salary</span>
-                        <span>{application.salary || "—"}</span>
-                      </div>
-
-                      <div className="mobile-detail-row">
-                        <span className="mobile-detail-label">Source</span>
-                        <span>{application.source || "—"}</span>
-                      </div>
-                    </div>
-
-                    <div className="mobile-application-actions">
-                      <button
-                        type="button"
-                        disabled={deletingApplicationId === application.id}
-                        onClick={() => startEditing(application)}
-                      >
-                        Edit
-                      </button>
-
-                      <button
-                        type="button"
-                        disabled={deletingApplicationId === application.id}
-                        onClick={() => handleDeleteApplication(application.id)}
-                      >
-                        {deletingApplicationId === application.id
-                          ? "Deleting..."
-                          : "Delete"}
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
+        <ApplicationList
+          applications={applications}
+          loading={loading}
+          hasFilters={Boolean(search || status || source)}
+          deletingApplicationId={deletingApplicationId}
+          onEdit={startEditing}
+          onDelete={handleDeleteApplication}
+        />
 
         {pagination.totalApplications > 0 && (
-          <div className="pagination">
-            <button
-              type="button"
-              disabled={loading || !pagination.hasPreviousPage}
-              onClick={() => setPage((currentPage) => currentPage - 1)}
-            >
-              Previous
-            </button>
-
-            <span>
-              Page {pagination.page} of {pagination.totalPages}
-            </span>
-
-            <button
-              type="button"
-              disabled={loading || !pagination.hasNextPage}
-              onClick={() => setPage((currentPage) => currentPage + 1)}
-            >
-              Next
-            </button>
-          </div>
+          <Pagination
+            pagination={pagination}
+            loading={loading}
+            onPrevious={() => setPage((currentPage) => currentPage - 1)}
+            onNext={() => setPage((currentPage) => currentPage + 1)}
+          />
         )}
       </div>
     </div>
