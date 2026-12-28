@@ -2,30 +2,13 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import api from "../api/api";
+import {
+  APPLICATION_STATUSES,
+  formatStatus,
+  type Application,
+  type ApplicationStatus,
+} from "../lib/applications";
 import "./Pipeline.css";
-
-const statuses = [
-  "SAVED",
-  "APPLIED",
-  "ASSESSMENT",
-  "PHONE_SCREEN",
-  "INTERVIEW",
-  "FINAL_INTERVIEW",
-  "OFFER",
-  "REJECTED",
-  "WITHDRAWN",
-] as const;
-
-type ApplicationStatus = (typeof statuses)[number];
-
-interface Application {
-  id: number;
-  company: string;
-  position: string;
-  status: ApplicationStatus;
-  appliedDate: string | null;
-  location: string | null;
-}
 
 interface ApplicationsResponse {
   applications: Application[];
@@ -38,14 +21,6 @@ interface ApplicationsResponse {
     hasNextPage: boolean;
   };
 }
-
-const formatStatus = (status: ApplicationStatus) => {
-  return status
-    .toLowerCase()
-    .split("_")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-};
 
 function Pipeline() {
   const [applications, setApplications] = useState<Application[]>([]);
@@ -195,7 +170,7 @@ function Pipeline() {
         {error && <div className="pipeline-error">{error}</div>}
 
         <div className="pipeline-board">
-          {statuses.map((status) => {
+          {APPLICATION_STATUSES.map((status) => {
             const statusApplications = applications.filter(
               (application) => application.status === status,
             );
@@ -274,7 +249,7 @@ function Pipeline() {
                               )
                             }
                           >
-                            {statuses.map((statusOption) => (
+                            {APPLICATION_STATUSES.map((statusOption) => (
                               <option key={statusOption} value={statusOption}>
                                 {formatStatus(statusOption)}
                               </option>

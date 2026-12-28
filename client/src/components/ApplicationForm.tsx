@@ -1,18 +1,10 @@
 import type { FormEvent } from "react";
-
-interface ApplicationFormValues {
-  company: string;
-  position: string;
-  status: string;
-  appliedDate: string;
-  location: string;
-  salary: string;
-  source: string;
-  jobUrl: string;
-  notes: string;
-  recruiterName: string;
-  recruiterEmail: string;
-}
+import {
+  APPLICATION_SOURCES,
+  APPLICATION_STATUSES,
+  formatStatus,
+  type ApplicationFormValues,
+} from "../lib/applications";
 
 interface ApplicationFormProps {
   values: ApplicationFormValues;
@@ -66,15 +58,11 @@ function ApplicationForm({
           onChange={(event) => onChange("status", event.target.value)}
           disabled={isSubmitting}
         >
-          <option value="SAVED">Saved</option>
-          <option value="APPLIED">Applied</option>
-          <option value="ASSESSMENT">Assessment</option>
-          <option value="PHONE_SCREEN">Phone Screen</option>
-          <option value="INTERVIEW">Interview</option>
-          <option value="FINAL_INTERVIEW">Final Interview</option>
-          <option value="OFFER">Offer</option>
-          <option value="REJECTED">Rejected</option>
-          <option value="WITHDRAWN">Withdrawn</option>
+          {APPLICATION_STATUSES.map((status) => (
+            <option key={status} value={status}>
+              {formatStatus(status)}
+            </option>
+          ))}
         </select>
       </div>
 
@@ -122,12 +110,11 @@ function ApplicationForm({
           disabled={isSubmitting}
         >
           <option value="">Select Source</option>
-          <option value="LinkedIn">LinkedIn</option>
-          <option value="Indeed">Indeed</option>
-          <option value="Company Website">Company Website</option>
-          <option value="Referral">Referral</option>
-          <option value="Recruiter">Recruiter</option>
-          <option value="Other">Other</option>
+          {APPLICATION_SOURCES.map((source) => (
+            <option key={source} value={source}>
+              {source}
+            </option>
+          ))}
         </select>
       </div>
 

@@ -13,6 +13,7 @@ import {
 } from "recharts";
 
 import api from "../api/api";
+import { formatStatus } from "../lib/applications";
 import "./Analytics.css";
 
 interface ApplicationsOverTime {
@@ -88,10 +89,7 @@ function Analytics() {
   }
 
   const statusChartData = analytics.statusDistribution.map((item) => ({
-    status: item.status
-      .replaceAll("_", " ")
-      .toLowerCase()
-      .replace(/\b\w/g, (letter) => letter.toUpperCase()),
+    status: formatStatus(item.status),
     count: item.count,
   }));
 

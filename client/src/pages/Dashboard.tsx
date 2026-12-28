@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import api from "../api/api";
+import { formatStatus } from "../lib/applications";
 import "./Dashboard.css";
 
 interface DashboardStats {
@@ -83,13 +84,6 @@ function Dashboard() {
       cancelled = true;
     };
   }, []);
-
-  const formatStatus = (status: string) => {
-    return status
-      .replaceAll("_", " ")
-      .toLowerCase()
-      .replace(/\b\w/g, (letter) => letter.toUpperCase());
-  };
 
   if (loading) {
     return <p>Loading dashboard...</p>;

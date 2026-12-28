@@ -3,22 +3,12 @@ import type { FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import api from "../api/api";
+import {
+  formatAppliedDate,
+  formatStatus,
+  type Application,
+} from "../lib/applications";
 import "./ApplicationDetails.css";
-
-interface Application {
-  id: number;
-  company: string;
-  position: string;
-  status: string;
-  appliedDate: string | null;
-  location: string | null;
-  salary: string | null;
-  source: string | null;
-  jobUrl: string | null;
-  notes: string | null;
-  recruiterName: string | null;
-  recruiterEmail: string | null;
-}
 
 interface Interview {
   id: number;
@@ -231,23 +221,6 @@ function ApplicationDetails() {
     } finally {
       setDeletingInterviewId(null);
     }
-  };
-
-  const formatStatus = (status: string) => {
-    return status
-      .replaceAll("_", " ")
-      .toLowerCase()
-      .replace(/\b\w/g, (letter) => letter.toUpperCase());
-  };
-
-  const formatAppliedDate = (date: string | null) => {
-    if (!date) {
-      return "—";
-    }
-
-    return new Date(date).toLocaleDateString("en-US", {
-      timeZone: "UTC",
-    });
   };
 
   if (loading) {
