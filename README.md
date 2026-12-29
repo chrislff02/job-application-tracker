@@ -4,6 +4,32 @@ A full-stack web application for tracking job applications, interviews, and appl
 
 The app includes authentication, application management, a Kanban-style pipeline, interview tracking, dashboard metrics, analytics, and activity history.
 
+## Screenshots
+
+### Dashboard
+
+Key metrics, recent applications and upcoming interviews.
+
+![Dashboard page](docs/screenshots/Dashboard.png)
+
+### Applications
+
+Search, filter, sort and manage applications.
+
+![Applications page](docs/screenshots/Applications.png)
+
+### Pipeline
+
+Drag applications between stages.
+
+![Pipeline page](docs/screenshots/Pipeline.png)
+
+### Analytics
+
+Interview, rejection and offer rates, response time and charts.
+
+![Analytics page](docs/screenshots/Analytics.png)
+
 ## Features
 
 - User registration and login
@@ -161,6 +187,8 @@ npm run build
 
 npm start
 
+npm test
+
 npm run db:generate
 
 npm run db:migrate
@@ -230,6 +258,7 @@ server/prisma/migrations
 - Authentication uses signed JWTs
 - Protected backend routes validate JWTs
 - Application and interview data are scoped to the authenticated user
+- Login and registration are rate limited
 - CORS is restricted to the configured frontend origin
 - Environment files containing secrets are excluded from Git
 
